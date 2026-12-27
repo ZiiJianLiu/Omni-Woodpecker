@@ -6,9 +6,11 @@
 
 <p align="center">
   <a href="https://arxiv.org/abs/2610.27103"><img src="https://img.shields.io/badge/arXiv-2610.27103-b31b1b?logo=arxiv&logoColor=white" alt="arXiv"></a>
+  <a href="https://ziijianliu.github.io/Omni-Woodpecker/"><img src="https://img.shields.io/badge/Project-Page-1B365D?logo=githubpages&logoColor=white" alt="Project Page"></a>
   <a href="https://huggingface.co/papers/2610.27103"><img src="https://img.shields.io/badge/🤗%20Paper-Hugging%20Face-ffc107" alt="Hugging Face Paper"></a>
   <a href="https://paperswithcode.co/api/v1/papers/2610.27103/leaderboard-badge-link?eval=45659"><img src="https://paperswithcode.co/api/v1/papers/2610.27103/leaderboard-badge.svg?eval=45659&live=1" alt="Papers with Code: SOTA on AVHBench"></a>
-  <a href="https://github.com/ZiiJianLiu/Omni-Woodpecker"><img src="https://img.shields.io/badge/Code-GitHub-181717?logo=github&logoColor=white" alt="Code"></a>
+  <a href="https://github.com/ZiiJianLiu/Omni-Woodpecker/actions/workflows/ci.yml"><img src="https://github.com/ZiiJianLiu/Omni-Woodpecker/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/ZiiJianLiu/awesome-Hallucinations-in-MLLMs"><img src="https://img.shields.io/badge/Survey-743%2B%20Papers-4673AC?logo=bookstack&logoColor=white" alt="Companion Survey"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2ea44f" alt="License"></a>
   <img src="https://img.shields.io/badge/Training-Free-4296C7" alt="Training-free">
   <a href="https://huggingface.co/Qwen/Qwen2.5-Omni-7B"><img src="https://img.shields.io/badge/🤗%20Backbone-Qwen2.5--Omni--7B-ffc107" alt="Qwen2.5-Omni-7B"></a>
@@ -48,6 +50,9 @@
 
 - **[2026-10]** 🎉 The paper and code of Omni-Woodpecker are released.
 
+> [!TIP]
+> **Looking for a broader view of MLLM / Omni-LLM hallucinations?** Check out our companion survey repository [**Awesome-Hallucinations-in-MLLMs**](https://github.com/ZiiJianLiu/awesome-Hallucinations-in-MLLMs) and its [**Interactive Paper Explorer**](https://ziijianliu.github.io/awesome-Hallucinations-in-MLLMs/) tracking **743+ curated papers** (causes, mitigations, benchmarks, and surveys, 2018–2026).
+
 
 ## 📖 Overview
 
@@ -84,12 +89,12 @@ This part focuses on cross-modal hallucinations. PA and HR are CMM perception ac
 | Qwen2.5-Omni-7B | Backbone | 73.2 | 89.5 | 57.0 | 75.1 | 76.3 |
 | | AVCD | 74.8 | 83.5 | 66.0 | 74.8 | 72.0 |
 | | MAD | 81.2 | **89.7** | 72.8 | 76.0 | 75.0 |
-| | HulluEdit | 79.2 | 86.2 | 72.3 | 71.6 | 66.4 |
+| | HalluEdit | 79.2 | 86.2 | 72.3 | 71.6 | 66.4 |
 | | **OWP (ours)** | **86.1 (+12.9)** | 86.7 | **85.5** | **83.7 (+8.6)** | **83.3** |
 | VideoLLaMA2-AV | Backbone | 76.2 | 87.2 | 65.3 | 70.2 | 72.9 |
 | | AVCD | 77.9 | 85.0 | 70.8 | 72.1 | **73.9** |
 | | MAD | 79.2 | **88.0** | 70.3 | 70.0 | 71.7 |
-| | HulluEdit | 77.2 | 82.2 | 72.2 | 71.7 | 70.1 |
+| | HalluEdit | 77.2 | 82.2 | 72.2 | 71.7 | 70.1 |
 | | **OWP (ours)** | **80.8 (+4.6)** | 83.8 | **77.7** | **74.1 (+3.9)** | **73.9** |
 
 ### 📍 General Omni-Modal Reasoning Result
@@ -201,7 +206,7 @@ A standard OWP run performs four diagnostic forward passes and one edited forwar
 
 ## 🌻 Acknowledgement
 
-This repository benefits from [Qwen2.5-Omni](https://github.com/QwenLM/Qwen2.5-Omni), [VideoLLaMA2](https://github.com/DAMO-NLP-SG/VideoLLaMA2), and [Woodpecker](https://github.com/BradyFU/Woodpecker). We also thank the authors of CMM, AVHBench, AVCD, MAD, and HulluEdit for making their work available.
+This repository benefits from [Qwen2.5-Omni](https://github.com/QwenLM/Qwen2.5-Omni), [VideoLLaMA2](https://github.com/DAMO-NLP-SG/VideoLLaMA2), and [Woodpecker](https://github.com/BradyFU/Woodpecker). We also thank the authors of CMM, AVHBench, AVCD, MAD, and HalluEdit for making their work available.
 
 
 ## 📜 License

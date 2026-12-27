@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Omni-Woodpecker (OWP) — Hallucination Correction for Omni LLMs</title>
+  <meta name="description" content="Official project page for Omni-Woodpecker: training-free hallucination correction via evidence-prior rebalancing for omni-modal LLMs." />
+  <link rel="icon" type="image/png" href="./assets/omni_woodpecker.png" />
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --border: #e2e8f0;
+      --navy: #16325c;
+      --blue: #4673ac;
+      --teal: #5fa3a8;
+      --amber: #e68a3e;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 10px 28px rgba(15, 23, 42, 0.05);
+      --radius: 16px;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1220;
+      --surface: #111c30;
+      --surface-alt: #16243d;
+      --text: #f1f5f9;
+      --muted: #cbd5e1;
+      --subtle: #94a3b8;
+      --border: #223552;
+      --navy: #7dd3fc;
+      --blue: #60a5fa;
+      --teal: #5eead4;
+      --amber: #f5b041;
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.38);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.2s, color 0.2s;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 22, 44, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      color: #f8fafc;
+    }
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #f8fafc;
+    }
+    .topbar-brand img { height: 26px; width: auto; background: #fff; border-radius: 6px; padding: 2px 6px; }
+    .topbar-nav { display: flex; gap: 16px; align-items: center; font-size: 0.85rem; flex-wrap: wrap; }
+    .topbar-nav a { color: #cbd5e1; font-weight: 500; }
+    .topbar-nav a:hover { color: #fff; text-decoration: none; }
+    .theme-btn {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.08);
+      color: #f8fafc;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+
+    /* Hero */
+    .hero {
+      padding: 52px 0 36px;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(22,50,92,0.06) 0%, transparent 100%);
+    }
+    .hero-emblem {
+      width: min(460px, 88%);
+      height: auto;
+      background: #ffffff;
+      padding: 10px 18px;
+      border-radius: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(22,50,92,0.12);
+    }
+    .tag-pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--teal);
+      background: rgba(95, 163, 168, 0.12);
+      border: 1px solid rgba(95, 163, 168, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 auto 14px;
+      max-width: 880px;
+      font-size: clamp(1.7rem, 3.6vw, 2.55rem);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+    }
+    .authors {
+      font-size: 1.02rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .affils {
+      font-size: 0.88rem;
+      color: var(--subtle);
+      margin-bottom: 22px;
+    }
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--blue); text-decoration: none; }
+    .btn-primary { background: #16325c; color: #fff; border-color: #16325c; }
+    .btn-primary:hover { background: #1e4278; color: #fff; }
+    .btn-accent { background: #e68a3e; color: #0f172a; border-color: #e68a3e; }
+    .btn-accent:hover { background: #f59e0b; color: #0f172a; }
+
+    .tldr {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--amber);
+      font-size: 0.95rem;
+      color: var(--muted);
+      box-shadow: var(--shadow);
+    }
+
+    section { padding: 30px 0; }
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin: 0 0 14px;
+      letter-spacing: -0.015em;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+    }
+    .fig-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .fig-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      display: block;
+    }
+    .fig-cap {
+      margin: 10px auto 2px;
+      max-width: 820px;
+      font-size: 0.86rem;
+      color: var(--subtle);
+    }
+
+    /* KPI highlights */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 22px 0 8px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--kpi-c, var(--blue));
+    }
+    .kpi-num { font-size: 2rem; font-weight: 800; color: var(--kpi-c, var(--blue)); line-height: 1.1; }
+    .kpi-title { font-size: 0.92rem; font-weight: 700; margin-top: 6px; }
+    .kpi-desc { font-size: 0.8rem; color: var(--subtle); margin-top: 2px; }
+
+    /* 3-pillar cards */
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .pillar h3 { margin: 0 0 6px; font-size: 1rem; color: var(--navy); }
+    .pillar p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+    }
+    th { background: var(--surface-alt); font-weight: 700; color: var(--text); }
+    td:first-child, th:first-child, td:nth-child(2), th:nth-child(2) { text-align: left; }
+    tr.owp-row { background: rgba(70, 115, 172, 0.08); font-weight: 700; }
+    [data-theme="dark"] tr.owp-row { background: rgba(96, 165, 250, 0.14); }
+    .gain { color: #0f766e; font-weight: 700; }
+    [data-theme="dark"] .gain { color: #5eead4; }
+
+    /* Code blocks */
+    .code-wrap { position: relative; }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 16px 18px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      margin: 10px 0 0;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      appearance: none;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.1);
+      color: #f8fafc;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255,255,255,0.22); }
+
+    footer {
+      text-align: center;
+      padding: 32px 20px 44px;
+      color: var(--subtle);
+      font-size: 0.84rem;
+      border-top: 1px solid var(--border);
+      margin-top: 28px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 768px) {
+      .kpis, .pillars { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-brand">
+        <img src="./assets/omni_woodpecker.png" alt="OWP" />
+        <span>Omni-Woodpecker (OWP)</span>
+      </div>
+      <div class="topbar-nav">
+        <a href="#abstract">Overview</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#usage">Usage</a>
+        <a href="#citation">BibTeX</a>
+        <button class="theme-btn" id="themeBtn" type="button">Dark Mode</button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <img class="hero-emblem" src="./assets/omni_woodpecker.png" alt="Omni-Woodpecker emblem" />
+      <br />
+      <span class="tag-pill">Training-Free · Omni-Modal LLMs · arXiv:2610.27103</span>
+      <h1>Omni-Woodpecker: Hallucination Correction via Evidence-Prior Rebalancing for Omni LLMs</h1>
+      <div class="authors">
+        <a href="https://github.com/ZiiJianLiu" target="_blank" rel="noopener">Zijian Liu</a><sup>1</sup>,
+        Chaoyou Fu<sup>1✉</sup>,
+        Yan Yang<sup>1</sup>,
+        Caifeng Shan<sup>1</sup>,
+        Ran He<sup>2</sup>
+      </div>
+      <div class="affils">
+        <sup>1</sup>School of Intelligence Science and Technology, Nanjing University &nbsp;·&nbsp;
+        <sup>2</sup>University of Chinese Academy of Sciences
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://arxiv.org/abs/2610.27103" target="_blank" rel="noopener">arXiv Paper</a>
+        <a class="btn" href="https://github.com/ZiiJianLiu/Omni-Woodpecker" target="_blank" rel="noopener">GitHub Code</a>
+        <a class="btn" href="https://huggingface.co/papers/2610.27103" target="_blank" rel="noopener">Hugging Face</a>
+        <a class="btn btn-accent" href="https://ziijianliu.github.io/awesome-Hallucinations-in-MLLMs/" target="_blank" rel="noopener">Companion Survey (743+ Papers)</a>
+        <a class="btn" href="#citation">BibTeX</a>
+      </div>
+      <div class="tldr">
+        <strong>TL;DR:</strong> OWP corrects cross-modal hallucinations in omni-modal LLMs by identifying which modality a query requires and rebalancing grounding evidence against competing priors directly inside frozen hidden states—<strong>with zero training</strong>.
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <div class="fig-card">
+        <img src="./assets/teaser.jpg" alt="Omni-Woodpecker teaser figure" />
+        <p class="fig-cap">Audio cues can induce baselines to fabricate visually absent objects, while visual cues can lead them to suppress concurrent speech. OWP rebalances evidence and priors conditioned on the queried modality.</p>
+      </div>
+      <div class="kpis">
+        <div class="kpi" style="--kpi-c:#4673ac;">
+          <div class="kpi-num">+12.9</div>
+          <div class="kpi-title">CMM Accuracy</div>
+          <div class="kpi-desc">73.2% → 86.1% on Qwen2.5-Omni-7B</div>
+        </div>
+        <div class="kpi" style="--kpi-c:#5fa3a8;">
+          <div class="kpi-num">+8.6</div>
+          <div class="kpi-title">AVHBench Accuracy</div>
+          <div class="kpi-desc">75.1% → 83.7% on Qwen2.5-Omni-7B</div>
+        </div>
+        <div class="kpi" style="--kpi-c:#e68a3e;">
+          <div class="kpi-num">+0.67–2.25</div>
+          <div class="kpi-title">General OLLM Reasoning</div>
+          <div class="kpi-desc">Consistent gains across 4 benchmarks</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="abstract">
+      <h2 class="section-title">Overview</h2>
+      <div class="card">
+        <p style="margin:0;color:var(--muted);">
+          Recent Omni LLMs (OLLMs) have demonstrated strong capabilities in joint audio-visual reasoning, yet cross-modal hallucinations remain a major challenge. Existing mitigation methods mainly operate at the output level, overlooking the entanglement of grounding evidence and learned priors within fused representations. We propose <strong>Omni-Woodpecker (OWP)</strong>, a training-free framework that shifts hallucination mitigation from output-level manipulation to conflict-conditioned representation rebalancing. OWP identifies cross-modal conflicts from complementary modality-specific views, applies orthogonal decomposition to separate grounding evidence from competing priors within hidden states, and adaptively rebalances fused representations before decoding. On <strong>Qwen2.5-Omni-7B</strong>, OWP improves accuracy by <strong>12.9</strong> and <strong>8.6</strong> points on CMM and AVHBench while lifting performance across four general OLLM benchmarks; on <strong>VideoLLaMA2-AV</strong>, it achieves gains of <strong>4.6</strong> and <strong>3.9</strong> points on the same cross-modal benchmarks.
+        </p>
+      </div>
+    </section>
+
+    <section id="method">
+      <h2 class="section-title">Method</h2>
+      <div class="pillars">
+        <div class="card pillar">
+          <h3>1. Conflict Diagnosis</h3>
+          <p>Identify which modality the query requires and which stream competes with it using four complementary views of the frozen model.</p>
+        </div>
+        <div class="card pillar">
+          <h3>2. Evidence-Prior Decomposition</h3>
+          <p>Separate grounding evidence from competing parametric or cross-modal priors in the hidden states via orthogonal decomposition.</p>
+        </div>
+        <div class="card pillar">
+          <h3>3. Training-Free Rebalancing</h3>
+          <p>Suppress misleading priors and restore ignored evidence before decoding without updating any model parameters.</p>
+        </div>
+      </div>
+      <div class="fig-card">
+        <img src="./assets/pipeline.jpg" alt="Omni-Woodpecker pipeline diagram" />
+        <p class="fig-cap">Architecture of the training-free Omni-Woodpecker (OWP) intervention pipeline.</p>
+      </div>
+    </section>
+
+    <section id="results">
+      <h2 class="section-title">Quantitative Results</h2>
+      <div class="card" style="margin-bottom:16px;">
+        <h3 style="margin:0 0 6px;font-size:1.05rem;">Cross-Modal Hallucination Benchmarks (CMM &amp; AVHBench)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Backbone</th>
+                <th>Method</th>
+                <th>CMM Acc.</th>
+                <th>CMM PA</th>
+                <th>CMM HR</th>
+                <th>AVHBench Acc.</th>
+                <th>AVHBench F1</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Qwen2.5-Omni-7B</td><td>Backbone</td><td>73.2</td><td>89.5</td><td>57.0</td><td>75.1</td><td>76.3</td></tr>
+              <tr><td></td><td>AVCD</td><td>74.8</td><td>83.5</td><td>66.0</td><td>74.8</td><td>72.0</td></tr>
+              <tr><td></td><td>MAD</td><td>81.2</td><td><strong>89.7</strong></td><td>72.8</td><td>76.0</td><td>75.0</td></tr>
+              <tr><td></td><td>HalluEdit</td><td>79.2</td><td>86.2</td><td>72.3</td><td>71.6</td><td>66.4</td></tr>
+              <tr class="owp-row"><td></td><td>OWP (ours)</td><td><strong>86.1</strong> <span class="gain">(+12.9)</span></td><td>86.7</td><td><strong>85.5</strong></td><td><strong>83.7</strong> <span class="gain">(+8.6)</span></td><td><strong>83.3</strong></td></tr>
+              <tr><td>VideoLLaMA2-AV</td><td>Backbone</td><td>76.2</td><td>87.2</td><td>65.3</td><td>70.2</td><td>72.9</td></tr>
+              <tr><td></td><td>AVCD</td><td>77.9</td><td>85.0</td><td>70.8</td><td>72.1</td><td><strong>73.9</strong></td></tr>
+              <tr><td></td><td>MAD</td><td>79.2</td><td><strong>88.0</strong></td><td>70.3</td><td>70.0</td><td>71.7</td></tr>
+              <tr><td></td><td>HalluEdit</td><td>77.2</td><td>82.2</td><td>72.2</td><td>71.7</td><td>70.1</td></tr>
+              <tr class="owp-row"><td></td><td>OWP (ours)</td><td><strong>80.8</strong> <span class="gain">(+4.6)</span></td><td>83.8</td><td><strong>77.7</strong></td><td><strong>74.1</strong> <span class="gain">(+3.9)</span></td><td><strong>73.9</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <h3 style="margin:0 0 6px;font-size:1.05rem;">General Omni-Modal Reasoning (Qwen2.5-Omni-7B)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>OmniBench</th>
+                <th>WorldSense</th>
+                <th>MUSIC-AVQA</th>
+                <th>AVQA</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Qwen2.5-Omni-7B</td><td>45.36</td><td>45.21</td><td>85.08</td><td>91.83</td></tr>
+              <tr class="owp-row"><td>+ OWP (ours)</td><td><strong>47.29</strong> <span class="gain">(+1.93)</span></td><td><strong>47.46</strong> <span class="gain">(+2.25)</span></td><td><strong>86.08</strong> <span class="gain">(+1.00)</span></td><td><strong>92.50</strong> <span class="gain">(+0.67)</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="fig-card">
+        <img src="./assets/qualitative.jpg" alt="Qualitative comparison" />
+        <p class="fig-cap">Qualitative examples comparing OWP with baselines on conflicting audio-visual queries.</p>
+      </div>
+    </section>
+
+    <section id="usage">
+      <h2 class="section-title">Quick Start</h2>
+      <div class="card">
+        <div class="code-wrap">
+          <button class="copy-btn" data-copy="cliCode" type="button">Copy</button>
+          <pre id="cliCode">git clone https://github.com/ZiiJianLiu/Omni-Woodpecker.git
+cd Omni-Woodpecker
+conda create -n owp python=3.10 &amp;&amp; conda activate owp
+pip install -r requirements.txt &amp;&amp; pip install -e .
+
+# Run on bundled CMM sample data (Qwen2.5-Omni-7B or VideoLLaMA2-AV)
+CUDA_VISIBLE_DEVICES=0 python src/owp_infer.py \
+  --input sample_data/owp_input.jsonl \
+  --output results/owp_output.jsonl \
+  --model qwen</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="citation">
+      <h2 class="section-title">Citation</h2>
+      <div class="card">
+        <div class="code-wrap">
+          <button class="copy-btn" data-copy="bibCode" type="button">Copy</button>
+          <pre id="bibCode">@article{liu2026omniwoodpecker,
+  title={Omni-Woodpecker: Hallucination Correction via Evidence-Prior Rebalancing for Omni LLMs},
+  author={Liu, Zijian and Fu, Chaoyou and Yang, Yan and Shan, Caifeng and He, Ran},
+  journal={arXiv preprint arXiv:2610.27103},
+  year={2026}
+}</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Omni-Woodpecker is released under the <a href="https://github.com/ZiiJianLiu/Omni-Woodpecker/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> ·
+    Explore more works in <a href="https://ziijianliu.github.io/awesome-Hallucinations-in-MLLMs/" target="_blank" rel="noopener">Awesome-Hallucinations-in-MLLMs</a>
+  </footer>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+    const toast = (msg) => {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1700);
+    };
+    const themeBtn = document.getElementById("themeBtn");
+    if (localStorage.getItem("owp-theme") === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+      themeBtn.textContent = "Light Mode";
+    }
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("owp-theme", next);
+      themeBtn.textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+    });
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const text = document.getElementById(btn.dataset.copy).textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          toast("Copied to clipboard!");
+        } catch {
+          toast("Please copy manually.");
+        }
+      });
+    });
+  </script>
+</body>
+</html>

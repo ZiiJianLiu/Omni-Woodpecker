@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+title: "Omni-Woodpecker: Hallucination Correction via Evidence-Prior Rebalancing for Omni LLMs"
+message: "If you find Omni-Woodpecker useful in your research, please cite it using the metadata below."
+type: software
+authors:
+  - given-names: Zijian
+    family-names: Liu
+    affiliation: Nanjing University
+  - given-names: Chaoyou
+    family-names: Fu
+    affiliation: Nanjing University
+  - given-names: Yan
+    family-names: Yang
+    affiliation: Nanjing University
+  - given-names: Caifeng
+    family-names: Shan
+    affiliation: Nanjing University
+  - given-names: Ran
+    family-names: He
+    affiliation: University of Chinese Academy of Sciences
+repository-code: "https://github.com/ZiiJianLiu/Omni-Woodpecker"
+url: "https://ziijianliu.github.io/Omni-Woodpecker/"
+license: MIT
+keywords:
+  - omni-modal
+  - hallucination-mitigation
+  - audio-visual
+  - training-free
+  - representation-engineering
+  - mllm
+preferred-citation:
+  type: article
+  title: "Omni-Woodpecker: Hallucination Correction via Evidence-Prior Rebalancing for Omni LLMs"
+  authors:
+    - given-names: Zijian
+      family-names: Liu
+    - given-names: Chaoyou
+      family-names: Fu
+    - given-names: Yan
+      family-names: Yang
+    - given-names: Caifeng
+      family-names: Shan
+    - given-names: Ran
+      family-names: He
+  year: 2026
+  journal: "arXiv preprint arXiv:2610.27103"
+  url: "https://arxiv.org/abs/2610.27103"
